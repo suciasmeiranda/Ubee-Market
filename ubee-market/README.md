@@ -1,6 +1,6 @@
 # UBee Market — From Students, For Students.
 
-MVP/prototipe independen untuk mahasiswa UIB, antarmuka Indonesia, tema honey yellow. Bukan layanan resmi UIB dan belum dideploy. Jangan gunakan KTM, identitas, atau transaksi asli dalam mode demo.
+MVP/prototipe independen untuk mahasiswa UIB, antarmuka Indonesia, tema oranye yang playful. Bukan layanan resmi UIB dan belum dideploy. Jangan gunakan KTM, identitas, atau transaksi asli dalam mode demo.
 
 ## 1. Demo lokal
 Buka `index.html` lewat server lokal (misalnya `python -m http.server 8000` dari folder ini, lalu http://localhost:8000). Versi HTML mandiri juga tersedia terpisah. Tidak perlu dependensi atau API key. Kamu bisa klik tombol demo cepat, atau masuk lewat form login dengan kredensial berikut:
@@ -39,6 +39,7 @@ Catatan: akun baru default `mahasiswa`. Role `seller` diberikan oleh developer m
 
 ## 4. Arsitektur
 - Frontend HTML/CSS/JavaScript responsif tanpa build. Dua mode terpisah; mode live aktif bila konfigurasi Supabase lengkap.
+- Tampilan memakai layout sidebar + topbar untuk pengguna yang sudah disetujui, dan header publik terpusat untuk halaman masuk/daftar. Beranda memakai bento hero, rail kategori horizontal, dan toolbar katalog. Animasi masuk/hover/tekan dimatikan otomatis saat `prefers-reduced-motion` aktif.
 - Auth Supabase + PostgreSQL. RLS aktif, akses tabel langsung oleh klien ditolak kecuali pembacaan message aman untuk peserta yang sah via RLS. Edge memeriksa JWT, status, role, kepemilikan, validasi input. Edge menegakkan role: seller-only untuk toko/produk/status pesanan, mahasiswa/seller untuk checkout, developer-only untuk aksi admin/moderasi/set role. Order menggunakan transaksi SQL dan row locks; harga dan stok diambil dari database. Wishlist/keranjang tersimpan per akun di browser, belum sinkron lintas perangkat.
 - KTM dan foto marketplace di private bucket. Edge membuat signed URL 60 detik setelah otorisasi; tidak ada URL permanen publik. Akses KTM administrator dicatat di audit. URL sementara tetap bearer URL hingga kedaluwarsa.
 - Semua publikasi produk/toko/pesan/ulasan melewati gate moderation di Edge. Vision melakukan pembacaan teks gambar secara model-based (belum memakai OCR engine terpisah). Keyword hint dikombinasikan dengan klasifikasi konteks; service gagal → suspicious, bukan safe. Keputusan admin terikat versi konten. Konten flagged bisa ditinjau admin; pengguna bisa ajukan banding. Penanganan banding saat ini berupa penandaan ditinjau dan keputusan moderasi manual, belum workflow banding bertingkat.
@@ -49,7 +50,7 @@ Catatan: akun baru default `mahasiswa`. Role `seller` diberikan oleh developer m
 ## 5. Smoke test
 `python tests/smoke.py` (Python Playwright dan Chromium diperlukan; ubah `executable_path` sesuai perangkat). Uji dilakukan dalam Chromium dengan HTML diinjeksikan dan storage tiruan karena navigasi browser lingkungan build memblokir URL.
 
-Cakupan saat ini: visibilitas role (mahasiswa tidak punya Toko Saya, seller punya, developer punya panel Developer tanpa Toko Saya), katalog 8 item, checkout, konfirmasi penjual, chat produk, viewport mobile 390 px, dan tidak ada error browser. `node --check app.js` juga lulus.
+Cakupan saat ini: visibilitas role (mahasiswa tidak punya Seller Center, seller punya, developer punya panel Developer tanpa Toko Saya), katalog 8 item, checkout, konfirmasi penjual, chat produk, viewport mobile 390 px, dan tidak ada error browser. `node --check app.js` juga lulus.
 
 Belum ada pengujian integrasi Supabase/AI, SQL migration, concurrency, security penetration, maupun end-to-end dengan proyek nyata.
 

@@ -9,3 +9,6 @@ node_modules/
 test-results/
 __pycache__/
 *.pyc
+
+# Hallmark verification artifacts
+.hallmark/
