@@ -1,4 +1,7 @@
--- Run once in a new Supabase project SQL editor. No demo identities or products are inserted.
+-- Legacy single-file schema for manual SQL Editor use.
+-- Source of truth: supabase/migrations/20261130000000_init.sql (idempotent).
+-- Do not run this file on a database that already has the schema; use the migrations.
+-- No demo identities or products are inserted.
 create extension if not exists pgcrypto;
 create table public.profiles(id uuid primary key references auth.users on delete cascade, name text not null, npm text not null unique check(npm ~ '^[0-9]{5,20}$'), program text not null, status text not null default 'pending' check(status in ('pending','approved','rejected')), role text not null default 'mahasiswa' check(role in ('mahasiswa','seller','developer')), ktm_path text, verify_reason text, suspended boolean not null default false, warnings int not null default 0, created_at timestamptz default now());
 create table public.stores(id uuid primary key default gen_random_uuid(), owner_id uuid not null unique references profiles, name text not null, description text not null, image_path text, moderation text not null check(moderation in ('safe','suspicious','prohibited')));
@@ -22,6 +25,11 @@ create function public.new_student() returns trigger language plpgsql security d
 create trigger student_signup after insert on auth.users for each row execute function public.new_student();
 -- Deny-by-default: no direct client reads/writes. All application data is served by the authenticated Edge gateway.
 do $$declare t text;begin foreach t in array array['profiles','stores','products','orders','reviews','messages','blocks','reports','moderation','appeals','audit'] loop execute format('alter table public.%I enable row level security',t);execute format('revoke all on table public.%I from anon, authenticated',t);end loop;end$$;
+-- The Edge gateway uses service_role. Without these grants every query fails with permission denied.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('ktm-private','ktm-private',false,5242880,array['image/jpeg','image/png']),('market-private','market-private',false,5242880,array['image/jpeg','image/png']) on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 -- Do not add client storage policies for these buckets. Gateway only; audit access to KTM.
 -- Roles: mahasiswa = verified buyer, seller = verified store owner, developer = staff with admin access.

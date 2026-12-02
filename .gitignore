@@ -12,3 +12,10 @@ __pycache__/
 
 # Hallmark verification artifacts
 .hallmark/
+
+# Supabase local CLI artifacts
+supabase/.temp/
+supabase/.branches/
+ubee-market/supabase/.temp/
+ubee-market/supabase/.branches/
+ubee-market/supabase/functions/.env

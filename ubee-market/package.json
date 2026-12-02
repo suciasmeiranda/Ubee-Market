@@ -1,0 +1,16 @@
+{
+  "name": "ubee-market",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "check": "node scripts/check-supabase.mjs",
+    "e2e": "node scripts/e2e-supabase.mjs",
+    "live": "node scripts/live-smoke.mjs",
+    "ui": "node scripts/ui-flow.mjs",
+    "create-developer": "node scripts/create-developer.mjs"
+  }
+}
